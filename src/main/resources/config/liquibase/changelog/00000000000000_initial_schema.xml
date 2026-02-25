@@ -10,6 +10,12 @@
         <createSequence sequenceName="sequence_generator" startValue="1050" incrementBy="50"/>
     </changeSet>
 
+    <changeSet author="liquibase_user" id="1">
+        <sql>
+            CREATE SCHEMA IF NOT EXISTS liquibase_demo;
+        </sql>
+    </changeSet>
+
     <!--
         JHipster core tables.
         The initial schema has the '00000000000001' id, so that it is over-written if we re-generate it.
@@ -30,7 +36,7 @@
             </column>
             <column name="image_url" type="varchar(256)"/>
             <column name="activated" type="boolean" valueBoolean="false">
-                <constraints nullable="false" />
+                <constraints nullable="false"/>
             </column>
             <column name="lang_key" type="varchar(10)"/>
             <column name="activation_key" type="varchar(20)"/>
@@ -45,6 +51,25 @@
             <column name="last_modified_by" type="varchar(50)"/>
             <column name="last_modified_date" type="timestamp"/>
         </createTable>
+
+        <!-- %%%%%%%%%% -->
+        <createTable tableName="jhi_employee">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="varchar(50)"/>
+            <column name="manager_id" type="bigint"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+            baseTableName="jhi_employee"
+            baseColumnNames="manager_id"
+            constraintName="fk_employee_manager"
+            referencedTableName="jhi_employee"
+            referencedColumnNames="id"
+            onDelete="SET NULL"/>
+
+        <!-- %%%%%%%%%% -->
 
         <createTable tableName="jhi_authority">
             <column name="name" type="varchar(50)">
@@ -75,38 +100,48 @@
                                  referencedColumnNames="id"
                                  referencedTableName="jhi_user"/>
 
-        <addNotNullConstraint   columnName="password_hash"
-                                columnDataType="varchar(60)"
-                                tableName="jhi_user"/>
+        <addNotNullConstraint columnName="password_hash"
+                              columnDataType="varchar(60)"
+                              tableName="jhi_user"/>
         <loadData
-                  file="config/liquibase/data/authority.csv"
-                  separator=";"
-                  tableName="jhi_authority"
-                  usePreparedStatements="true">
+            file="config/liquibase/data/authority.csv"
+            separator=";"
+            tableName="jhi_authority"
+            usePreparedStatements="true">
             <column name="name" type="string"/>
         </loadData>
         <loadData
-                  file="config/liquibase/data/user.csv"
-                  separator=";"
-                  tableName="jhi_user"
-                  usePreparedStatements="true">
+            file="config/liquibase/data/user.csv"
+            separator=";"
+            tableName="jhi_user"
+            usePreparedStatements="true">
             <column name="id" type="numeric"/>
             <column name="activated" type="boolean"/>
             <column name="created_date" type="timestamp"/>
         </loadData>
         <loadData
-                  file="config/liquibase/data/user_authority.csv"
-                  separator=";"
-                  tableName="jhi_user_authority"
-                  usePreparedStatements="true">
+            file="config/liquibase/data/user_authority.csv"
+            separator=";"
+            tableName="jhi_user_authority"
+            usePreparedStatements="true">
             <column name="user_id" type="numeric"/>
         </loadData>
+
+        <loadData tableName="jhi_employee"
+                  file="config/liquibase/data/employee.csv"
+                  separator=","
+                  usePreparedStatements="true">
+            <column name="id" type="NUMERIC"/>
+            <column name="first_name" type="STRING"/>
+            <column name="manager_id" type="NUMERIC"/>
+        </loadData>
+
         <dropDefaultValue tableName="jhi_user" columnName="created_date" columnDataType="${datetimeType}"/>
     </changeSet>
 
     <changeSet author="jhipster" id="00000000000002" context="test">
         <createTable tableName="jhi_date_time_wrapper">
-            <column  name="id" type="BIGINT">
+            <column name="id" type="BIGINT">
                 <constraints primaryKey="true" primaryKeyName="jhi_date_time_wrapperPK"/>
             </column>
             <column name="instant" type="timestamp"/>
